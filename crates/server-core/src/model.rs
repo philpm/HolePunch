@@ -3,9 +3,7 @@ use sha2::{Digest, Sha256};
 use std::net::IpAddr;
 
 pub fn secret() -> String {
-    use rand::RngCore;
-    let mut bytes = [0u8; 32];
-    rand::thread_rng().fill_bytes(&mut bytes);
+    let bytes = rand::random::<[u8; 32]>();
     bytes.iter().map(|b| format!("{b:02x}")).collect()
 }
 pub fn hash(value: &str) -> String {
