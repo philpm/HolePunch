@@ -58,7 +58,7 @@ python3 scripts/e2e-selfhost.py --caddy output/tools/caddy --rathole output/tool
 python3 scripts/e2e.py --caddy output/tools/caddy --rathole output/tools/rathole
 ```
 
-The first suite covers single-admin behavior, unlimited/optional limits, custom/random domains, and CLI enrollment. The second covers TCP/UDP/HTTPS, hot reload, revocation, backups/recovery, and local websites. See [testing evidence](TESTING.md).
+The first suite covers single-admin behavior, unlimited/optional limits, custom/random domains, and CLI enrollment. It expires a code in the temporary database, checks rejection of expired and redeemed codes, and verifies TCP forwarding after restarting the CLI with its saved binding. The second covers TCP/UDP/HTTPS, hot reload, revocation, backups/recovery, and local websites. See [testing evidence](TESTING.md).
 
 Tests use isolated temporary directories, loopback ports, and an internal CA without changing system trust. Stop development instances that occupy internal ports first; Cloud can conflict and must be stopped from its own repository. Restore development instances afterward as needed. Test processes clean up their own children on exit.
 
