@@ -2,7 +2,7 @@
 
 [English](ROADMAP.md) | [简体中文](zh-CN/ROADMAP.md)
 
-**Start with P0.1.** Build the server from this checkout. The [v0.4.0-dev.1 pre-release](https://github.com/philpm/HolePunch/releases/tag/v0.4.0-dev.1) supplies compatible client binaries, but its server predates the installation commands. The proposed next pre-release is `v0.4.0-dev.2`. Keep both language versions of this checklist in sync and mark tasks complete after verifying their acceptance criteria.
+**Continue with P0.2.** Build the server from this checkout. The [v0.4.0-dev.1 pre-release](https://github.com/philpm/HolePunch/releases/tag/v0.4.0-dev.1) supplies compatible client binaries, but its server predates the installation commands. The proposed next pre-release is `v0.4.0-dev.2`. Keep both language versions of this checklist in sync and mark tasks complete after verifying their acceptance criteria.
 
 ## Baseline
 
@@ -12,7 +12,7 @@
 
 ## P0 · Finish client enrollment and prepare the next pre-release
 
-- [ ] **P0.1 · Test a clean device.** Follow [Development](DEVELOPMENT.md) and [Testing](TESTING.md). Create a client in the rebuilt console, copy the command, enter the code separately and reach a local service through the tunnel. Verify code expiry, reuse rejection and reconnect with the saved binding. Check both languages, keyboard access, mobile layout, light/dark themes and draft preservation. Never include a code or token in the command or test evidence.
+- [x] **P0.1 · Test a clean device.** Follow [Development](DEVELOPMENT.md) and [Testing](TESTING.md). Create a client in the rebuilt console, copy the command, enter the code separately and reach a local service through the tunnel. Verify code expiry, reuse rejection and reconnect with the saved binding. Check both languages, keyboard access, mobile layout, light/dark themes and draft preservation. Never include a code or token in the command or test evidence.
 - [ ] **P0.2 · Validate all five targets.** Run the [installer tests](../tests/test_client_installer.py) and the [packaged smoke test](../tests/smoke-native.py) with fresh archives. Exercise online and offline installation, invalid checksums, repeat runs and paths with spaces. Check Windows profile persistence without `HOME` and interactive terminal input on POSIX.
 - [ ] **P0.3 · Review and integrate.** Review open [dependency updates](https://github.com/philpm/HolePunch/pulls) separately. Check the public diff and history for sensitive data, verify private vulnerability reporting, review translations and require passing CI and review before merging. Give Cloud the exact public core revision to pin after review.
 - [ ] **P0.4 · Coordinate releases.** Follow [Release](RELEASE.md) from a clean checkout. Align Cargo versions, lockfiles, changelogs, bilingual quickstarts and the tag. Test local archives before publication. Both editions download Self-hosted assets by core version. Publish those archives and adjacent checksums first, verify the public commands from a clean device, then complete Cloud release validation.
