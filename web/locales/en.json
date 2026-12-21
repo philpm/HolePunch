@@ -625,5 +625,14 @@
   "Reduce tunnel allocations before reducing the user limit": "Reduce tunnel allocations before reducing the user limit",
   "Configure email delivery first": "Configure email delivery first",
   "Default limit is below existing allocations; adjust affected users first": "Default limit is below existing allocations; adjust affected users first",
-  "Account is not active": "Account is not active"
+  "Account is not active": "Account is not active",
+  "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.": "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.",
+  "Linux / macOS": "Linux / macOS",
+  "Windows PowerShell": "Windows PowerShell",
+  "Copy command": "Copy command",
+  "Copy Linux and macOS command": "Copy Linux and macOS command",
+  "Copy Windows command": "Copy Windows command",
+  "Installation requires internet access and a published client release for this server version.": "Installation requires internet access and a published client release for this server version.",
+  "Already installed?": "Already installed?",
+  "Installation command copied.": "Installation command copied."
 }

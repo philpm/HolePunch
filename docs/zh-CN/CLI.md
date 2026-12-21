@@ -6,9 +6,25 @@
 
 ## 安装与连接
 
-解压管理员提供的、适配设备平台的原生包，将 `bin/holepunch-client` 和 `bin/rathole` 放在一起，把目录加入 PATH，或使用可执行文件的绝对路径。普通用户不需要 Rust、Docker 或手写 TOML。目前尚无公开生产下载，应使用管理员实际提供的平台版本。
+在控制台创建设备，复制接入码旁的 Linux/macOS 或 Windows PowerShell 安装命令，并在设备上运行。命令从 [Self-hosted 发行版](https://github.com/philpm/HolePunch/releases)下载服务端共享核心版本对应的原生归档，校验相邻的 SHA256 校验和，只安装 `holepunch-client` 和打过补丁的 `rathole`，然后交互式接入。命令中不包含接入码或设备令牌。请保持进程运行；Ctrl-C 停止客户端。安装器不会修改 PATH 或设置自动启动。
 
-在控制台创建设备，然后执行：
+服务端必须包含安装脚本接口，其核心版本也必须有对应平台的已发布文件。已有的 `v0.4.0-dev.1` 是预发布版本，并非稳定生产版本。Linux x86-64 和 ARM64 分别要求 glibc 2.35+ 和 2.39+；macOS x86-64/ARM64 和 Windows x86-64 也提供归档。POSIX 安装需要 `curl`、`tar` 和 `sha256sum` 或 `shasum`；Windows 使用 PowerShell 和 .NET。不支持的平台需要兼容的构建。校验和用于检测损坏，不是独立签名或身份认证机制。
+
+脚本会打印已安装程序的绝对路径。Linux/macOS 的程序位于 `~/.local/share/holepunch-client/<version>-<target>/bin/`，Windows 位于 `%LOCALAPPDATA%\HolePunch\Client\<version>-<target>\bin\`。可以自行将目录加入 PATH；以下命令假设已经加入 PATH。Windows 上如果既未设置 `HOME` 也未设置 `HP_CLIENT_DATA`，安装器会使用用户目录下的 `.holepunch` 并打印带 `--data-dir` 的命令；后续命令也应保留该选项，才能使用同一绑定。重复运行安装器会复用该版本已安装的程序，不会修改二进制文件或凭据。已绑定的客户端需要先执行 `logout` 才能接入其他设备。
+
+离线安装时，向管理员获取匹配的归档和相邻的 `.sha256`，从已升级服务端的 `/install-client.sh` 或 `/install-client.ps1` 下载脚本并传给设备。新的归档也包含这两个脚本，较早发布的归档则没有。指定版本和归档路径：
+
+```sh
+sh install-client.sh --version v0.4.0-dev.1 --archive /path/to/holepunch-selfhost-0.4.0-dev.1-aarch64-unknown-linux-gnu.tar.gz
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-client.ps1 -Version v0.4.0-dev.1 -Archive C:\path\to\holepunch-selfhost-0.4.0-dev.1-x86_64-pc-windows-msvc.zip
+```
+
+使用 `--install-root`（PowerShell：`-InstallRoot`）选择其他安装目录；`--checksum`（`-Checksum`）可指定其他校验和文件。离线命令只负责安装；接入时使用打印出的程序路径运行 `connect --server URL`。这些脚本和原生归档均适用于 Self-hosted 与 Cloud。客户端无需 Rust、Docker 或手写 TOML。
+
+如果客户端已经安装，在控制台创建设备，然后执行：
 
 ```sh
 holepunch-client connect --server https://panel.example.com
@@ -57,4 +73,4 @@ macOS 使用当前用户的 LaunchAgent；Linux 使用 `systemctl --user`，退�
 - `doctor` 提示本地服务不可达时，检查应用是否监听配置的地址/端口。API 正常但控制端口不通时，检查代理和防火墙；客户端不修改系统级网络设置。
 - 成功命令退出码为 0，命令、配置或网络错误为非零。对外仅分享版本、脱敏错误和复现步骤，不要分享接入码、`binding.json` 或 `client.toml`。
 
-<!-- translation-source: docs/CLI.md; source-sha256: fff4db2675117e23a9b7652eb8e833dfd2e0eadff237d2f3fc063501b1d61653 -->
+<!-- translation-source: docs/CLI.md; source-sha256: 43425951781e5b26eecbbaf724df06fe8623a8dca50ad6fdc6a5b45d59565e7f -->

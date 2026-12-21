@@ -389,6 +389,26 @@ pub fn router_with_routes(app: App, extra: Router<App>) -> Router {
             get(|| async { Html(include_str!("../../../web/legacy/index.html")) }),
         )
         .route(
+            "/install-client.sh",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+                    include_str!("../../../web/install-client.sh")
+                        .replace("__HOLEPUNCH_CLIENT_VERSION__", env!("CARGO_PKG_VERSION")),
+                )
+            }),
+        )
+        .route(
+            "/install-client.ps1",
+            get(|| async {
+                (
+                    [(header::CONTENT_TYPE, "text/plain; charset=utf-8")],
+                    include_str!("../../../web/install-client.ps1")
+                        .replace("__HOLEPUNCH_CLIENT_VERSION__", env!("CARGO_PKG_VERSION")),
+                )
+            }),
+        )
+        .route(
             "/portal.js",
             get(|| async {
                 (
