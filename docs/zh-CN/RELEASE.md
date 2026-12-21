@@ -14,7 +14,7 @@ cargo build --release --locked -p holepunch-server -p holepunch-cli
 python3 scripts/package.py --target aarch64-apple-darwin --bin-dir target/release --rathole output/tools/rathole --out dist
 ```
 
-产物为 `holepunch-selfhost-<version>-<target>.tar.gz`（Windows 为 ZIP）和 `.sha256`。归档包括服务端、CLI、rathole、可移植安装器/运行器、共享 `access.py`、独立 `setup.py`/`compose.py`、Shell/PowerShell 入口、发布版 Compose、Caddy 启动配置、中英文文档、systemd 模板、许可证清单和构建元数据。Caddy 由安装器下载校验或通过 `--caddy` 提供，桌面单独发布。
+产物为 `holepunch-selfhost-<version>-<target>.tar.gz`（Windows 为 ZIP）和 `.sha256`。归档包括服务端、CLI、rathole、客户端安装脚本、可移植安装器/运行器、共享 `access.py`、独立 `setup.py`/`compose.py`、Shell/PowerShell 入口、发布版 Compose、Caddy 启动配置、中英文文档、systemd 模板、许可证清单和构建元数据。Caddy 由安装器下载校验或通过 `--caddy` 提供，桌面单独发布。
 
 归档中的服务端安装名兼容为 `bin/holepunch-center`，实际来自 `holepunch-server`。`BUILD.json` 记录版本类型、schema、产品源码提交、核心提交和版本号，不能只凭可执行文件名判断版本。应从已提交的干净仓库发布，保证记录与内容一致。
 
@@ -37,7 +37,7 @@ tar -xzf holepunch-selfhost-0.4.0-dev.1-aarch64-apple-darwin.tar.gz
 
 通过验收并获得发布授权后，创建与 `v<Cargo version>` 完全匹配的 GitHub Release 标签，上传保留生成文件名的归档及相邻 `.sha256`。安装器按平台选择并依赖这些命名。应从干净仓库发布，带未提交修改生成的包只能作为测试产物。
 
-引导脚本从同一标签下载 `scripts/deploy.py` 和 `scripts/access.py`，需保证它们在对应源码中可访问。宣传单命令安装前，应通过真实公开 URL 在干净主机安装；产物未发布时保留源码和本地归档步骤。
+服务端引导脚本从同一标签下载 `scripts/deploy.py` 和 `scripts/access.py`，需保证它们在对应源码中可访问。控制台提供嵌入的客户端安装脚本，使用共享核心版本并依赖对应的 Self-hosted 归档和校验和。宣传前需验证各目标平台的客户端命令和交互式接入；新服务端构建无法下载尚未发布版本的产物。应通过真实公开 URL 在干净主机安装；产物未发布时保留源码和本地归档步骤。
 
 镜像发布应将测试过的 center/rathole 镜像推送到同一仓库前缀和版本标签，同时分发 `compose.release.yml` 与 `bootstrap.Caddyfile`。需验证镜像部署下的新管理员登录，不能仅测源码方案。构建工作流不会自动公开仓库或发布镜像/Release。
 
@@ -65,7 +65,7 @@ python3 scripts/audit-dependencies.py --allow-informational
 
 ## 原生归档验收
 
-发布流程验证 SHA256、产品/核心提交、二进制版本、版本类型、许可证清单、中英文文档和归档内独立工具。随后在临时目录安装，启动三个进程，登录并重启，确认凭据保留及退出后端口释放。Windows 使用控制台中断，POSIX 使用 SIGTERM。Caddy 按固定上游校验和下载，不安装系统服务。
+发布流程验证 SHA256、产品/核心提交、二进制版本、版本类型、许可证清单、中英文文档和归档内独立工具，并在临时目录使用本地归档测试包内的客户端安装器。随后在临时目录安装服务端，启动三个进程，登录并重启，确认凭据保留及退出后端口释放。Windows 使用控制台中断，POSIX 使用 SIGTERM。Caddy 按固定上游校验和下载，不安装系统服务。
 
 ```sh
 python3 tests/smoke-native.py --dist dist
@@ -75,4 +75,4 @@ python3 tests/smoke-native.py --release-version v0.4.0-dev.1
 
 归档同时附带 `SHA256SUMS`、相邻 `.sha256` 和中英文发布说明。生产验收完成前保持 **Pre-release**。原生冒烟不能证明公网 CA 签发、真实 SMTP 投递、生产迁移、持续负载或桌面签名/公证已通过；发布说明应列明尚未验证的范围。
 
-<!-- translation-source: docs/RELEASE.md; source-sha256: 067d24eb87cb40341e36768702ece891cb35af3d10f79f15d2da2f7c41728402 -->
+<!-- translation-source: docs/RELEASE.md; source-sha256: ad953c8ceb3c3a81c6a5da89feeb2f13f250adb65466aa7dd319ee00cb1fe7a1 -->

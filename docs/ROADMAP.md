@@ -1,31 +1,35 @@
-# Self-hosted roadmap
+# Self-hosted and shared core task list
 
 [English](ROADMAP.md) | [简体中文](zh-CN/ROADMAP.md)
 
-See [EDITIONS](EDITIONS.md) for product boundaries. Cloud application plans belong in its own repository. Production operations and customer data stay outside Git.
+**Start with P0.1.** Build the server from this checkout. The [v0.4.0-dev.1 pre-release](https://github.com/philpm/HolePunch/releases/tag/v0.4.0-dev.1) supplies compatible client binaries, but its server predates the installation commands. The proposed next pre-release is `v0.4.0-dev.2`. Keep both language versions of this checklist in sync and mark tasks complete after verifying their acceptance criteria.
 
-## Implemented locally
+## Baseline
 
-Independent public core and Self-hosted builds; one-time CLI enrollment; sidebar console; custom and random domains; unlimited/optional tunnel rate limits; local websites; backup/restore; edition-specific data protection. Cloud business handlers have moved out of this repository.
+- [x] Publish native server and CLI archives with checksums for Linux x64/ARM64, macOS Intel/Apple Silicon and Windows x64. Signed desktop installers and registry images remain pending.
+- [x] Implement single-admin management, TCP/UDP/Web tunnels, domains, per-tunnel rate limits, local sites, backup/restore, bilingual setup, and native, source and Compose deployment.
+- [x] Implement console commands and script endpoints for foreground enrollment. The [shell](../web/install-client.sh) and [PowerShell](../web/install-client.ps1) installers verify the archive and install only the CLI and patched rathole. Offline installation and reuse are supported. See the [CLI guide](CLI.md).
 
-English is now the canonical development and documentation language. The web console, compatibility page, and desktop GUI share English/Simplified Chinese localization, including persistent selection and desktop tray labels. Locale catalog validation is part of CI.
+## P0 · Finish client enrollment and prepare the next pre-release
 
-The three server deployment paths are implemented: interactive native install from a verified archive, clone/build/run, and Linux Docker Compose. Native setup generates private configuration and checks listener conflicts; Linux systemd can supervise the whole stack. The portable runner serves macOS/Windows foreground operation. Both Compose variants support custom ports and first-administrator bootstrap. See [installation](INSTALLATION.md) for the supported scope and release-availability requirements.
+- [ ] **P0.1 · Test a clean device.** Follow [Development](DEVELOPMENT.md) and [Testing](TESTING.md). Create a client in the rebuilt console, copy the command, enter the code separately and reach a local service through the tunnel. Verify code expiry, reuse rejection and reconnect with the saved binding. Check both languages, keyboard access, mobile layout, light/dark themes and draft preservation. Never include a code or token in the command or test evidence.
+- [ ] **P0.2 · Validate all five targets.** Run the [installer tests](../tests/test_client_installer.py) and the [packaged smoke test](../tests/smoke-native.py) with fresh archives. Exercise online and offline installation, invalid checksums, repeat runs and paths with spaces. Check Windows profile persistence without `HOME` and interactive terminal input on POSIX.
+- [ ] **P0.3 · Review and integrate.** Review open [dependency updates](https://github.com/philpm/HolePunch/pulls) separately. Check the public diff and history for sensitive data, verify private vulnerability reporting, review translations and require passing CI and review before merging. Give Cloud the exact public core revision to pin after review.
+- [ ] **P0.4 · Coordinate releases.** Follow [Release](RELEASE.md) from a clean checkout. Align Cargo versions, lockfiles, changelogs, bilingual quickstarts and the tag. Test local archives before publication. Both editions download Self-hosted assets by core version. Publish those archives and adjacent checksums first, verify the public commands from a clean device, then complete Cloud release validation.
 
-The console now has visible language controls and an authenticated four-step first-run guide. Completion is saved on the server; deployment commands report browser access and initial credentials with a redaction option for automation.
+## P1 · Trial readiness
 
-## P0: community release acceptance
+- [ ] Exercise Linux systemd and Compose, native Windows and both Mac architectures. Rehearse upgrade, restore from an off-host backup and rollback. Confirm existing device bindings and tunnel endpoints survive.
+- [ ] Verify public DNS, certificate issuance, TCP/UDP/HTTPS traffic and recovery after an outage. Run a 24-hour mixed workload and record resource peaks, errors and reconnection times.
+- [ ] Publish versioned container images after validation and test a fresh deployment using release Compose. Verify administrator login and a working tunnel.
+- [ ] Coordinate a small trial with [HolePunch Cloud](https://github.com/philpm/HolePunch-Cloud). Cloud owns SMTP, accounts, tenant isolation and quotas. Keep operational data and raw evidence outside Git.
 
-- Verify independent clones, pinned dependencies, install/upgrade/rollback, and both repositories' CI.
-- Exercise native Linux systemd, Linux Docker, Windows, and Intel/ARM Macs on real target systems.
-- Validate public DNS/CA, outage recovery, 24-hour mixed load, and resource ceilings.
-- Review source and Git history for operational information, establish private vulnerability reporting, then decide when to publish.
-- Review English terminology and both locales with community contributors; keep locale parity checks mandatory.
+## P2 · Client experience
 
-## P1: usability
+- [ ] Add one-time enrollment to the [desktop client](../apps/desktop/README.md) using the shared client core. Verify credential storage, tray behavior and logout.
+- [ ] Offer opt-in background operation and autostart during installation. Test restart and removal without losing the device binding.
+- [ ] Add redacted diagnostic export and native upgrades with rollback. Sign desktop packages and notarize macOS builds before distribution.
 
-Add desktop one-time enrollment, diagnostic log export, automated native upgrades, and optional macOS/Windows background-service integration. Keep sharing the client core; desktop is maintained in this repository. Additional UI locales are welcome through the documented catalog workflow.
+## P3 · Routing
 
-## Later
-
-Define a remote node protocol and node health checks. Global route selection requires real link measurements and is not a current feature promise. Do not add cumulative traffic accounting or traffic caps.
+- [ ] Specify remote node identity, protocol and health checks. Measure real links before implementing region selection, placement and failover. Keep cumulative traffic accounting and caps outside the [product scope](EDITIONS.md).

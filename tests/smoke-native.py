@@ -104,6 +104,19 @@ def main():
             installer = package / 'deploy.py'
             for script in ['deploy.py', 'setup.py', 'compose.py', 'access.py']:
                 subprocess.run([sys.executable, str(package / script), '--help'], cwd=root, check=True, capture_output=True)
+            if args.dist and args.edition == 'selfhost':
+                client_root = root / 'client-only'
+                if os.name == 'nt':
+                    client_install = ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+                                      str(package / 'install-client.ps1'), '-Version', build['version'],
+                                      '-Archive', str(archive), '-InstallRoot', str(client_root)]
+                else:
+                    client_install = ['sh', str(package / 'install-client.sh'), '--version', build['version'],
+                                      '--archive', str(archive), '--install-root', str(client_root)]
+                subprocess.run(client_install, cwd=root, check=True)
+                client_bin = client_root / f"{build['version']}-{deploy.target()}" / 'bin'
+                assert build['version'] in subprocess.check_output([str(client_bin / ('holepunch-client' + ext)), 'version'], text=True)
+                assert (client_bin / ('rathole' + ext)).is_file()
         probes = [socket.socket() for _ in range(6)]
         for probe in probes:
             probe.bind(('127.0.0.1', 0))
@@ -179,6 +192,8 @@ def main():
         checks = ['sha256', 'fresh-install', 'readiness', 'web-login', 'restart', 'retained-credentials', 'clean-shutdown', 'no-leaked-listeners']
         if build:
             checks.extend(['metadata', 'binary-versions', 'edition', 'license-inventory', 'bilingual-docs', 'packaged-tools'])
+        if args.dist and args.edition == 'selfhost':
+            checks.append('packaged-client-installer')
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
             args.report.write_text(json.dumps({'archive': archive.name, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),

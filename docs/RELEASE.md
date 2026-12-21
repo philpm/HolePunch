@@ -14,7 +14,7 @@ cargo build --release --locked -p holepunch-server -p holepunch-cli
 python3 scripts/package.py --target aarch64-apple-darwin --bin-dir target/release --rathole output/tools/rathole --out dist
 ```
 
-Outputs are `holepunch-selfhost-<version>-<target>.tar.gz` (zip on Windows) and `.sha256`. Archives contain server, CLI, rathole, the portable installer/runner, shared `access.py` summary helper, standalone `setup.py`/`compose.py` launch tools and shell/PowerShell entry points, release Compose and Caddy bootstrap files, English/Simplified Chinese documentation, systemd templates, license inventories, and build metadata. Caddy is downloaded and checksum-verified by the installer or supplied with `--caddy`; desktop is separate.
+Outputs are `holepunch-selfhost-<version>-<target>.tar.gz` (zip on Windows) and `.sha256`. Archives contain server, CLI, rathole, client installation scripts, the portable installer/runner, shared `access.py` summary helper, standalone `setup.py`/`compose.py` launch tools and shell/PowerShell entry points, release Compose and Caddy bootstrap files, English/Simplified Chinese documentation, systemd templates, license inventories, and build metadata. Caddy is downloaded and checksum-verified by the installer or supplied with `--caddy`; desktop is separate.
 
 The archived server uses the compatibility installation name `bin/holepunch-center` but is built from `holepunch-server`. `BUILD.json` records edition, schema, product source revision, public core revision, and version; do not infer the product from the executable name alone. Release from a clean committed checkout so recorded revision and content agree.
 
@@ -37,7 +37,7 @@ Locale runtime and catalogs are embedded in the server. Desktop copies the same 
 
 After acceptance and authorization to publish, create a GitHub Release on a tag exactly matching `v<Cargo version>`. Upload the native archives under their generated filenames and each adjacent `.sha256` file. The installer selects the platform target and expects those names. Publish from a clean checkout; a locally generated archive with uncommitted changes is only a test artifact.
 
-The bootstrap scripts download `scripts/deploy.py` and `scripts/access.py` from that same tag. Keep the scripts accessible in the tagged source. Test a clean-host install through the actual public URL before announcing one-command installation. Until assets exist, document the source or local-archive path.
+The server bootstrap scripts download `scripts/deploy.py` and `scripts/access.py` from that same tag. Keep the scripts accessible in the tagged source. The console serves its embedded client installers with the shared-core version and expects the corresponding Self-hosted assets and checksums. Verify the client command and interactive enrollment on each target before announcing it; a newer server build cannot download assets for an unpublished version. Test a clean-host install through the actual public URL. Until assets exist, document the source or local-archive path.
 
 For image distribution, push the tested center and rathole images under the same registry prefix and version tag, then distribute `compose.release.yml` with `bootstrap.Caddyfile`. Verify fresh bootstrap login with the image-based Compose stack, not just the source stack. Artifact-building workflows deliberately do not make the repository public or publish releases/images automatically.
 
@@ -64,7 +64,7 @@ A workflow file does not prove remote CI ran. Promote release status only after 
 
 ## Native archive acceptance
 
-The release workflow verifies SHA256, product/core revisions, binary versions, edition, license inventory, bilingual documentation and standalone packaged tools. It then installs into a temporary directory, starts all three processes, logs in, restarts with the same credentials, and verifies shutdown releases the listeners. Windows uses a console break; POSIX uses SIGTERM. Caddy is downloaded using its pinned upstream checksums. No system service is installed.
+The release workflow verifies SHA256, product/core revisions, binary versions, edition, license inventory, bilingual documentation and standalone packaged tools. It tests the packaged client installer against the local archive in a temporary directory. It also installs the server into a temporary directory, starts all three processes, logs in, restarts with the same credentials, and verifies shutdown releases the listeners. Windows uses a console break; POSIX uses SIGTERM. Caddy is downloaded using its pinned upstream checksums. No system service is installed.
 
 ```sh
 python3 tests/smoke-native.py --dist dist

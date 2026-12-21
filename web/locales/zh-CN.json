@@ -625,5 +625,14 @@
   "Reduce tunnel allocations before reducing the user limit": "请先降低用户隧道分配再降低总额",
   "Configure email delivery first": "请先配置邮件投递",
   "Default limit is below existing allocations; adjust affected users first": "默认额度低于现有分配，请先调整受影响用户",
-  "Account is not active": "账号未启用"
+  "Account is not active": "账号未启用",
+  "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.": "在设备上运行安装命令，然后输入下方的一次性接入码。接入码 10 分钟后过期。",
+  "Linux / macOS": "Linux / macOS",
+  "Windows PowerShell": "Windows PowerShell",
+  "Copy command": "复制命令",
+  "Copy Linux and macOS command": "复制 Linux 和 macOS 命令",
+  "Copy Windows command": "复制 Windows 命令",
+  "Installation requires internet access and a published client release for this server version.": "安装需要设备能够访问互联网，并且此服务端版本已发布对应的客户端安装包。",
+  "Already installed?": "已经安装？",
+  "Installation command copied.": "安装命令已复制。"
 }

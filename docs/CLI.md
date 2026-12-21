@@ -6,9 +6,25 @@ The CLI in `apps/cli` shares `crates/client-core` and connects to Self-hosted or
 
 ## Install and connect
 
-Extract the native package supplied by your administrator for the correct platform. Keep `bin/holepunch-client` and `bin/rathole` together and add that directory to PATH, or use an absolute executable path. End users do not need Rust, Docker, or handwritten TOML. Public production downloads are not yet available; use the platforms actually provided by your administrator.
+Create a client in the console and copy the Linux/macOS or Windows PowerShell installation command shown with its enrollment code. Run the command on the device. It downloads the native archive for the server's shared-core version from the [Self-hosted releases](https://github.com/philpm/HolePunch/releases), verifies its adjacent SHA256 checksum, installs only `holepunch-client` and the patched `rathole`, and starts interactive enrollment. The command does not contain the code or device token. Keep the process running; Ctrl-C stops it. The installer does not alter PATH or configure automatic startup.
 
-Create a client in the console, then run:
+The server must include the installation endpoints and its core version must have matching published assets. The existing `v0.4.0-dev.1` assets are a pre-release, not a stable production release. Linux x86-64 and ARM64 require glibc 2.35+ and 2.39+ respectively; macOS x86-64/ARM64 and Windows x86-64 are also packaged. POSIX installation requires `curl`, `tar`, and `sha256sum` or `shasum`; Windows uses PowerShell and .NET. Unsupported platforms need a compatible build. The checksum detects corruption but is not a separate signature or authentication mechanism.
+
+The script prints the installed executable's absolute path. Binaries are stored under `~/.local/share/holepunch-client/<version>-<target>/bin/` on Linux/macOS and `%LOCALAPPDATA%\HolePunch\Client\<version>-<target>\bin\` on Windows. Add the appropriate directory to PATH if desired; the commands below assume it is on PATH. On Windows, if neither `HOME` nor `HP_CLIENT_DATA` is set, the installer uses the profile's `.holepunch` directory and prints a command containing `--data-dir`. Retain that option for later commands so they use the same binding. Re-running the installer reuses an existing installation for that version without changing its binaries or credentials. An already bound client requires `logout` before enrolling a different device.
+
+For offline installation, obtain a matching archive and its adjacent `.sha256` from an administrator. Download `install-client.sh` or `install-client.ps1` from an updated server at `/install-client.sh` or `/install-client.ps1` and transfer it to the device. New archives also include the scripts; older published archives do not. Specify the release version and archive path:
+
+```sh
+sh install-client.sh --version v0.4.0-dev.1 --archive /path/to/holepunch-selfhost-0.4.0-dev.1-aarch64-unknown-linux-gnu.tar.gz
+```
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File .\install-client.ps1 -Version v0.4.0-dev.1 -Archive C:\path\to\holepunch-selfhost-0.4.0-dev.1-x86_64-pc-windows-msvc.zip
+```
+
+Use `--install-root` (PowerShell: `-InstallRoot`) to choose another installation directory; `--checksum` (`-Checksum`) selects a different checksum file. The offline command installs only; run the printed executable with `connect --server URL` to enroll. These scripts and the native archives work with either Self-hosted or Cloud. Rust, Docker and handwritten TOML are not required on the client.
+
+If the client is already installed, create a client in the console, then run:
 
 ```sh
 holepunch-client connect --server https://panel.example.com
