@@ -72,6 +72,29 @@ fn tunnel(client: &Value, protocol: &str) -> Value {
     json!({"name":"\u{5bb6}\u{5ead} NAS","client_id":client["id"],"protocol":protocol,"local_host":"127.0.0.1","local_port":8080,"domain":if protocol=="web"{Some("Nas.Example.COM")}else{None::<&str>}})
 }
 #[tokio::test]
+async fn public_client_installers_embed_the_core_version() {
+    let (_d, _a, r, _) = setup();
+    for (path, assignment) in [
+        ("/install-client.sh", "default_version='"),
+        ("/install-client.ps1", "$DefaultVersion = '"),
+    ] {
+        let response = r
+            .clone()
+            .oneshot(Request::builder().uri(path).body(Body::empty()).unwrap())
+            .await
+            .unwrap();
+        assert_eq!(response.status(), 200);
+        assert_eq!(
+            response.headers()["content-type"],
+            "text/plain; charset=utf-8"
+        );
+        let bytes = response.into_body().collect().await.unwrap().to_bytes();
+        let body = std::str::from_utf8(&bytes).unwrap();
+        assert!(body.contains(&format!("{assignment}{}'", env!("CARGO_PKG_VERSION"))));
+        assert!(!body.contains("__HOLEPUNCH_CLIENT_VERSION__"));
+    }
+}
+#[tokio::test]
 async fn auth_and_client_isolation() {
     let (_d, _a, r, _) = setup();
     assert_eq!(

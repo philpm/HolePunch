@@ -58,7 +58,7 @@ python3 scripts/e2e-selfhost.py --caddy output/tools/caddy --rathole output/tool
 python3 scripts/e2e.py --caddy output/tools/caddy --rathole output/tools/rathole
 ```
 
-第一套覆盖单管理员、不限速/可选限速、自定义/随机域名和 CLI 接入；第二套覆盖 TCP/UDP/HTTPS、热重载、撤销、备份恢复及本机网站，见[测试指南](TESTING.md)。
+第一套覆盖单管理员、不限速/可选限速、自定义/随机域名和 CLI 接入。测试会在临时数据库中将接入码设为过期，验证过期和已兑换的接入码均被拒绝，再用已保存的绑定重启 CLI，检查 TCP 转发。第二套覆盖 TCP/UDP/HTTPS、热重载、撤销、备份恢复及本机网站，见[测试指南](TESTING.md)。
 
 测试使用独立临时目录、回环端口和内部 CA，不修改系统信任。先停止占用内部端口的开发实例；Cloud 可能冲突，需在其仓库停止，并在测试后按需恢复。测试退出会清理自己的子进程。
 
@@ -79,4 +79,4 @@ python3 tests/smoke-native.py --bin-dir target/debug --caddy output/tools/caddy 
 
 单元测试使用临时目录，不安装主机服务。POSIX 冒烟测试在隔离目录安装真实二进制，检查初次与重启后的就绪和管理员登录，并验证 SIGTERM 后监听清理。使用动态端口，不修改正常开发实例。跨平台 sidecar 源码构建使用 `python3 scripts/build-rathole.py`，Bash 入口也委托给该脚本。
 
-<!-- translation-source: docs/DEVELOPMENT.md; source-sha256: 0a3f6e4d5d249eed58a06244c434275577953144fa7fded2bd4d59f3458a018a -->
+<!-- translation-source: docs/DEVELOPMENT.md; source-sha256: 454c26c804c4acd8b11b4b102b9c98da62497e37422d58055a4f9f4df9d6d11f -->

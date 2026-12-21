@@ -11,7 +11,7 @@ A self-hosted tunnel service with a web console, written in Rust.
 
 HolePunch exposes services on your NAS, development machine, or other devices behind NAT through a server with a public IP. It uses [rathole](https://github.com/rathole-org/rathole) for device connections and [Caddy](https://github.com/caddyserver/caddy) for HTTPS. Enroll a device with the CLI, then manage its tunnels in the browser.
 
-> **Development version: 0.4.0-dev.1.** Source installation is available. Release downloads and prebuilt images require an actually published version; signed desktop installers are not yet released.
+> **Development version: 0.4.0-dev.1.** A [pre-release](https://github.com/philpm/HolePunch/releases/tag/v0.4.0-dev.1) provides native CLI archives; signed desktop installers and prebuilt images are not yet released.
 
 - [Features](#features)
 - [Quickstart](#quickstart)
@@ -58,13 +58,15 @@ For installation without Docker, or a server already hosting websites, read [Ins
 
 ### 2. Connect your device
 
-Create a device in **Clients**. On the NAS, use a matching native package and keep `holepunch-client` and `rathole` together in its `bin/` directory. Add that directory to `PATH`, then run:
+Create a device in **Clients** and copy the installation command for its operating system. Run it on the NAS or other device and enter the one-time enrollment code when prompted. The command downloads the matching published client and patched rathole, verifies the archive, and starts the client in the foreground. No Rust toolchain is needed on the device. Keep the process running.
+
+If the client is already installed, run:
 
 ```sh
 holepunch-client connect --server https://panel.example.com
 ```
 
-Enter the one-time enrollment code when prompted. Keep the client running. If release packages are unavailable, build the CLI and patched sidecar using the [development guide](docs/DEVELOPMENT.md). The [CLI manual](docs/CLI.md) explains background services and credential storage.
+The installer needs internet access and a published archive for the server's core version. Older server deployments must be upgraded to offer the installation command. Administrators can also provide a verified local archive or build the client using the [development guide](docs/DEVELOPMENT.md). The [CLI manual](docs/CLI.md) explains supported platforms, offline installation, background services and credential storage.
 
 ### 3. Create a tunnel
 
@@ -124,7 +126,7 @@ Prepare Caddy and the patched rathole as described in [Development](docs/DEVELOP
 
 ## Planning
 
-Current work focuses on release acceptance across target platforms, desktop one-time enrollment, and diagnostic export. Remote nodes and automatic route selection are future work. See the [roadmap](docs/ROADMAP.md) and [testing requirements](docs/TESTING.md); no comparative performance claims are made without project-specific measurements.
+The next step is to verify client installation and enrollment on all five targets. See the [task list](docs/ROADMAP.md) and [testing requirements](docs/TESTING.md). Remote nodes and automatic routing are future work. Performance comparisons require project-specific measurements.
 
 ## Contributing
 

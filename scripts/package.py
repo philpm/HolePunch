@@ -83,6 +83,8 @@ def main(edition="selfhost", shared_root=None, extra_files=None):
             for script in ['deploy.py', 'access.py', 'setup.py', 'compose.py', 'install.sh', 'install.ps1']:
                 shutil.copy2(shared/'scripts'/script,stage/script)
             shutil.copy2(shared/'deploy/compose.release.yml',stage/'compose.release.yml')
+        for script in ['install-client.sh', 'install-client.ps1']:
+            shutil.copy2(shared/'web'/script,stage/script)
         for destination, source_file in (extra_files or {}).items():
             destination = Path(destination)
             if destination.is_absolute() or '..' in destination.parts:
