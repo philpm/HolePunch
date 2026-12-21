@@ -209,9 +209,7 @@ impl App {
             if s.get(key)?.is_none() {
                 let v = if key == "noise_private" {
                     use base64::Engine;
-                    use rand::RngCore;
-                    let mut bytes = [0; 32];
-                    rand::thread_rng().fill_bytes(&mut bytes);
+                    let bytes = rand::random::<[u8; 32]>();
                     base64::engine::general_purpose::STANDARD.encode(bytes)
                 } else {
                     secret()
