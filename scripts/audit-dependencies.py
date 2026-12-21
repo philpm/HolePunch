@@ -26,7 +26,7 @@ def main():
     mapping=[]
     for file in args.lockfile or ['Cargo.lock','apps/desktop/src-tauri/Cargo.lock','deploy/rathole.Cargo.lock']:
         for block in (root/file).read_text(encoding='utf-8').split('[[package]]')[1:]:
-            if 'registry+' not in block:continue
+            if 'registry+' not in block and 'name = "snow"' not in block:continue
             name=re.search(r'^name = "(.*?)"',block,re.M).group(1);version=re.search(r'^version = "(.*?)"',block,re.M).group(1)
             mapping.append((file,name,version))
     hits=[]

@@ -43,3 +43,35 @@ constants=root/'src/constants.rs'
 text=constants.read_text()
 assert 'pub const UDP_BUFFER_SIZE: usize = 2048;' in text or 'pub const UDP_BUFFER_SIZE: usize = 65507;' in text
 constants.write_text(text.replace('pub const UDP_BUFFER_SIZE: usize = 2048;', 'pub const UDP_BUFFER_SIZE: usize = 65507;'))
+
+# snowstorm requires snow 0.9. Pin its source and change only the dalek
+# requirement so the Noise implementation uses the fixed 5.1 release.
+import hashlib
+import tarfile
+import urllib.request
+
+archive = root / "snow-0.9.7.crate"
+urllib.request.urlretrieve("https://static.crates.io/crates/snow/snow-0.9.7.crate", archive)
+if hashlib.sha256(archive.read_bytes()).hexdigest() != "5009f31bf053078fec5741f014e5ab0dfc17fb474a105a7bc3ff3a41b1481444":
+    raise ValueError("snow source SHA-256 mismatch")
+with tarfile.open(archive) as source:
+    # Debian bookworm's Python may predate tarfile extraction filters.
+    # Copy only regular crate files, without restoring links or permissions.
+    for member in source:
+        relative = Path(member.name)
+        if (not member.isfile() or not relative.parts or relative.parts[0] != "snow-0.9.7"
+                or ".." in relative.parts or "\\" in member.name or ":" in member.name):
+            raise ValueError("unexpected snow archive entry")
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with source.extractfile(member) as stream, destination.open("xb") as target:
+            target.write(stream.read())
+archive.unlink()
+snow = root / "snow-0.9.7" / "Cargo.toml"
+old = '[dependencies.curve25519-dalek]\nversion = "4"'
+content = snow.read_text(encoding="utf-8")
+if content.count(old) != 1:
+    raise ValueError("unexpected snow dependency declaration")
+snow.write_text(content.replace(old, old.replace('"4"', '"5.1"')), encoding="utf-8")
+with manifest.open("a", encoding="utf-8") as output:
+    output.write('\n[patch.crates-io]\nsnow = { path = "snow-0.9.7" }\n')
