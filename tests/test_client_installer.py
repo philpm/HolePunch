@@ -79,7 +79,7 @@ class ClientInstallerTests(unittest.TestCase):
         command = ['sh', '-s', '--', '--version', VERSION, '--archive', str(self.archive),
                    '--install-root', str(install_root), *extra]
         return subprocess.run(command, input=(ROOT / 'web/install-client.sh').read_text(),
-                              capture_output=True, text=True, env=env, cwd=self.root)
+                              capture_output=True, text=True, env=env, cwd=self.root, start_new_session=True)
 
     def test_verified_archive_installs_only_the_client_and_can_be_reused(self):
         self.make_archive()

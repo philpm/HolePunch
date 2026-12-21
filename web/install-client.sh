@@ -60,7 +60,8 @@ else
   fail 'sha256sum or shasum is required.'
 fi
 if [ -n "$server" ]; then
-  { : </dev/tty; } 2>/dev/null || fail 'Interactive enrollment requires a terminal.'
+  # Isolate fatal redirection errors from POSIX special builtins (e.g. dash).
+  ( : </dev/tty ) 2>/dev/null || fail 'Interactive enrollment requires a terminal.'
 fi
 
 umask 077

@@ -65,7 +65,14 @@ try {
         $Expected = @(Get-Content -LiteralPath $Checksum | ForEach-Object {
             if ($_ -match '^([0-9a-fA-F]{64})\s+\*?(.+)$' -and $Matches[2] -ceq $ArchiveName) { $Matches[1].ToLowerInvariant() }
         })
-        if ($Expected.Count -ne 1 -or (Get-FileHash -LiteralPath $Archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $Expected[0]) {
+        # Windows PowerShell may inherit a module path without Get-FileHash.
+        $Hasher = [System.Security.Cryptography.SHA256]::Create()
+        try {
+            $Stream = [IO.File]::OpenRead((Resolve-Path -LiteralPath $Archive).Path)
+            try { $Actual = [BitConverter]::ToString($Hasher.ComputeHash($Stream)).Replace('-', '').ToLowerInvariant() }
+            finally { $Stream.Dispose() }
+        } finally { $Hasher.Dispose() }
+        if ($Expected.Count -ne 1 -or $Actual -ne $Expected[0]) {
             throw 'Archive SHA256 verification failed.'
         }
         $Stage = Join-Path $InstallRoot ('.install-' + [Guid]::NewGuid().ToString())
