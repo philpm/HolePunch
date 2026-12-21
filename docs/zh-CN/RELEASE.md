@@ -65,7 +65,7 @@ python3 scripts/audit-dependencies.py --allow-informational
 
 ## 原生归档验收
 
-发布流程验证 SHA256、产品/核心提交、二进制版本、版本类型、许可证清单、中英文文档和归档内独立工具，并在临时目录使用本地归档测试包内的客户端安装器。随后在临时目录安装服务端，启动三个进程，登录并重启，确认凭据保留及退出后端口释放。Windows 使用控制台中断，POSIX 使用 SIGTERM。Caddy 按固定上游校验和下载，不安装系统服务。
+发布流程验证 SHA256、产品/核心提交、二进制版本、版本类型、许可证清单、中英文文档和归档内独立工具，并在自托管版的 `--dist` 测试中检查包内客户端安装器能否拒绝错误校验和、将本地归档安装到含空格的路径并复用已有安装。已安装的 CLI 使用隔离的用户目录接入，再从另一个工作目录用已保存的绑定重连。Windows 测试会在未设置 `HOME` 时通过 PowerShell 发起接入。测试还会在临时目录安装服务端，启动三个进程，登录并重启，确认凭据保留及退出后端口释放。Windows 使用控制台中断，POSIX 使用 SIGTERM。Caddy 按固定上游校验和下载，不安装系统服务。
 
 ```sh
 python3 tests/smoke-native.py --dist dist
@@ -75,4 +75,4 @@ python3 tests/smoke-native.py --release-version v0.4.0-dev.1
 
 归档同时附带 `SHA256SUMS`、相邻 `.sha256` 和中英文发布说明。生产验收完成前保持 **Pre-release**。原生冒烟不能证明公网 CA 签发、真实 SMTP 投递、生产迁移、持续负载或桌面签名/公证已通过；发布说明应列明尚未验证的范围。
 
-<!-- translation-source: docs/RELEASE.md; source-sha256: ad953c8ceb3c3a81c6a5da89feeb2f13f250adb65466aa7dd319ee00cb1fe7a1 -->
+<!-- translation-source: docs/RELEASE.md; source-sha256: c379c460f13a2978bd70012b3b46cb28812ca859daa8c89515986e386238169d -->

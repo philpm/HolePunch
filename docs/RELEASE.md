@@ -64,7 +64,7 @@ A workflow file does not prove remote CI ran. Promote release status only after 
 
 ## Native archive acceptance
 
-The release workflow verifies SHA256, product/core revisions, binary versions, edition, license inventory, bilingual documentation and standalone packaged tools. It tests the packaged client installer against the local archive in a temporary directory. It also installs the server into a temporary directory, starts all three processes, logs in, restarts with the same credentials, and verifies shutdown releases the listeners. Windows uses a console break; POSIX uses SIGTERM. Caddy is downloaded using its pinned upstream checksums. No system service is installed.
+The release workflow verifies SHA256, product/core revisions, binary versions, edition, license inventory, bilingual documentation and standalone packaged tools. For Self-hosted, `--dist` checks that the packaged client installer rejects a bad checksum, installs the local archive in a path with spaces and reuses the installation. The installed CLI enrolls in an isolated profile and reconnects from another working directory using its saved binding. On Windows the test starts enrollment through PowerShell with `HOME` unset. It also installs the server into a temporary directory, starts all three processes, logs in, restarts with the same credentials, and verifies shutdown releases the listeners. Windows uses a console break; POSIX uses SIGTERM. Caddy is downloaded using its pinned upstream checksums. No system service is installed.
 
 ```sh
 python3 tests/smoke-native.py --dist dist

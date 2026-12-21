@@ -2,6 +2,7 @@
 """Exercise a real, isolated native installation without touching system services."""
 import argparse
 import hashlib
+import http.cookiejar
 import importlib.util
 import io
 import json
@@ -22,6 +23,51 @@ sys.path.insert(0, str(ROOT / 'scripts'))
 spec = importlib.util.spec_from_file_location('deployment', ROOT / 'scripts/deploy.py')
 deploy = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(deploy)
+
+
+def check_binding(root, client_bin, installer, url, session, csrf):
+    """Enroll from an isolated profile, then reconnect from another working directory."""
+    request = urllib.request.Request(url + '/api/v1/portal/clients', data=b'{"name":"native-smoke"}',
+                                     headers={'Content-Type': 'application/json', 'X-CSRF-Token': csrf})
+    with session.open(request, timeout=10) as response:
+        code = json.load(response)['enroll_token']
+    profile = root / 'device profile'
+    profile.mkdir()
+    data = profile / '.holepunch'
+    env = {key: value for key, value in os.environ.items() if not key.startswith('HP_')}
+    if os.name == 'nt':
+        env.pop('HOME', None)
+        env['USERPROFILE'] = str(profile)
+        # Exercise the PowerShell installer's profile fallback and its printed CLI arguments.
+        first = [*installer, '-Server', url]
+        cli = [str(client_bin / 'holepunch-client.exe'), '--data-dir', str(data)]
+    else:
+        env['HOME'] = str(profile)
+        cli = [str(client_bin / 'holepunch-client')]
+        first = [*cli, 'connect', '--server', url, '--token-stdin']
+
+    for command, cwd, token in [(first, root, code), ([*cli, 'connect'], profile, None)]:
+        process = subprocess.Popen(command, cwd=cwd, env=env, stdin=subprocess.PIPE,
+                                   stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        try:
+            if token:
+                process.stdin.write((token + '\n').encode())
+            process.stdin.close()
+            deadline = time.monotonic() + 30
+            while not (data / 'status.json').exists():
+                if process.poll() is not None or time.monotonic() >= deadline:
+                    raise RuntimeError('Packaged client did not synchronize in the isolated profile')
+                time.sleep(0.2)
+            subprocess.run([*cli, 'disconnect'], env=env, cwd=cwd, check=True, timeout=10)
+            assert process.wait(timeout=10) == 0, 'Client failed to disconnect'
+            assert (data / 'binding.json').is_file() and not (data / 'status.json').exists()
+        finally:
+            if process.poll() is None:
+                if os.name == 'nt':
+                    subprocess.run(['taskkill', '/PID', str(process.pid), '/T', '/F'], capture_output=True)
+                else:
+                    process.kill()
+                process.wait(timeout=10)
 
 
 def main():
@@ -105,7 +151,7 @@ def main():
             for script in ['deploy.py', 'setup.py', 'compose.py', 'access.py']:
                 subprocess.run([sys.executable, str(package / script), '--help'], cwd=root, check=True, capture_output=True)
             if args.dist and args.edition == 'selfhost':
-                client_root = root / 'client-only'
+                client_root = root / 'client install'
                 if os.name == 'nt':
                     client_install = ['powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
                                       str(package / 'install-client.ps1'), '-Version', build['version'],
@@ -113,8 +159,18 @@ def main():
                 else:
                     client_install = ['sh', str(package / 'install-client.sh'), '--version', build['version'],
                                       '--archive', str(archive), '--install-root', str(client_root)]
+                destination = client_root / f"{build['version']}-{deploy.target()}"
+                checksum = root / 'invalid checksum.sha256'
+                checksum.write_text('0' * 64 + '  ' + archive.name + '\n', encoding='ascii')
+                option = '-Checksum' if os.name == 'nt' else '--checksum'
+                invalid = subprocess.run([*client_install, option, str(checksum)], cwd=root,
+                                         capture_output=True, text=True)
+                assert invalid.returncode and 'SHA256 verification failed' in invalid.stderr, invalid.stderr
+                assert not destination.exists(), 'Invalid checksum left a client installation'
                 subprocess.run(client_install, cwd=root, check=True)
-                client_bin = client_root / f"{build['version']}-{deploy.target()}" / 'bin'
+                repeated = subprocess.check_output(client_install, cwd=root, text=True)
+                assert 'Using existing client' in repeated, 'Expected reuse of installed client'
+                client_bin = destination / 'bin'
                 assert build['version'] in subprocess.check_output([str(client_bin / ('holepunch-client' + ext)), 'version'], text=True)
                 assert (client_bin / ('rathole' + ext)).is_file()
         probes = [socket.socket() for _ in range(6)]
@@ -159,8 +215,11 @@ def main():
                         assert response.status == 200
                     payload = json.dumps({'email': config['env']['HP_BOOTSTRAP_EMAIL'], 'password': config['env']['HP_BOOTSTRAP_PASSWORD']}).encode()
                     request = urllib.request.Request(url + '/api/v1/auth/login', data=payload, headers={'Content-Type': 'application/json'})
-                    with urllib.request.urlopen(request, timeout=5) as response:
+                    session = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(http.cookiejar.CookieJar()))
+                    with session.open(request, timeout=5) as response:
                         assert response.status == 200
+                        if iteration == 0 and args.dist and args.edition == 'selfhost':
+                            check_binding(root, client_bin, client_install, url, session, json.load(response)['csrf'])
                 except Exception:
                     log.flush()
                     log.seek(0)
@@ -193,7 +252,8 @@ def main():
         if build:
             checks.extend(['metadata', 'binary-versions', 'edition', 'license-inventory', 'bilingual-docs', 'packaged-tools'])
         if args.dist and args.edition == 'selfhost':
-            checks.append('packaged-client-installer')
+            checks.extend(['packaged-client-installer', 'client-checksum-rejection', 'client-path-with-spaces',
+                           'client-reuse', 'client-profile-reconnect'])
         if args.report:
             args.report.parent.mkdir(parents=True, exist_ok=True)
             args.report.write_text(json.dumps({'archive': archive.name, 'sha256': hashlib.sha256(archive.read_bytes()).hexdigest(),
