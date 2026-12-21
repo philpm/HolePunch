@@ -256,6 +256,11 @@ function drawChart() {
 }
 function enrollment(data) {
   $('#device-form').hidden = true; $('#enrollment').hidden = false;
+  const shellQuote = value => "'" + value.replaceAll("'", "'\\''") + "'";
+  const powerShellQuote = value => "'" + value.replaceAll("'", "''") + "'";
+  const origin = location.origin;
+  $('#install-unix-command').textContent = `curl -fsSL ${shellQuote(origin + '/install-client.sh')} | sh -s -- --server ${shellQuote(origin)}`;
+  $('#install-windows-command').textContent = `& ([ScriptBlock]::Create((Invoke-WebRequest -UseBasicParsing ${powerShellQuote(origin + '/install-client.ps1')}).Content)) -Server ${powerShellQuote(origin)}`;
   $('#connect-command').textContent = `holepunch-client connect --server ${location.origin}`; $('#enroll-code').value = data.enroll_token;
   if (!$('#device-dialog').open) $('#device-dialog').showModal();
 }
@@ -378,6 +383,8 @@ action('#signout', async () => { await api('/auth/logout','POST',{},''); resetSe
 action('#refresh', () => refresh());
 action('#resend', async () => { await api('/auth/resend','POST',{email:$('#auth-form').elements.email.value},''); notice(tr("Please check your verification email.")); });
 action('#copy-enroll', async () => { await navigator.clipboard.writeText($('#enroll-code').value); notice(tr("Enrollment code copied.")); });
+action('#copy-install-unix', async () => { await navigator.clipboard.writeText($('#install-unix-command').textContent); notice(tr("Installation command copied.")); });
+action('#copy-install-windows', async () => { await navigator.clipboard.writeText($('#install-windows-command').textContent); notice(tr("Installation command copied.")); });
 action('#sync-now', async () => { await api('/sync','POST',{},''); await refresh(); notice(tr("Configuration synchronization requested.")); });
 action('#rotate-key', async () => { if (confirm(tr("Rotate the certificate authorization key and synchronize Caddy again?"))) { await api('/settings/rotate-ask-key','POST',{},''); await refresh(); notice(tr("Authorization key rotated.")); } });
 action('#diagnose', async () => {

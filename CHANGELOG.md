@@ -2,6 +2,11 @@
 
 [English](CHANGELOG.md) | [简体中文](docs/zh-CN/CHANGELOG.md)
 
+## Unreleased
+
+- Offer Linux/macOS and Windows client installation commands when creating a device. They verify published release archives and prompt separately for the one-time enrollment code.
+- Support offline client installation from a verified local archive without requiring Rust on the device.
+
 ## 0.4.0-dev.1 — First public pre-release
 
 - Publish portable server/CLI archives for Linux x64/ARM64, macOS x64/ARM64, and Windows x64 with SHA256 checksums.

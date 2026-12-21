@@ -627,7 +627,16 @@ globalThis.HP_MESSAGES = {
     "Reduce tunnel allocations before reducing the user limit": "Reduce tunnel allocations before reducing the user limit",
     "Configure email delivery first": "Configure email delivery first",
     "Default limit is below existing allocations; adjust affected users first": "Default limit is below existing allocations; adjust affected users first",
-    "Account is not active": "Account is not active"
+    "Account is not active": "Account is not active",
+    "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.": "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.",
+    "Linux / macOS": "Linux / macOS",
+    "Windows PowerShell": "Windows PowerShell",
+    "Copy command": "Copy command",
+    "Copy Linux and macOS command": "Copy Linux and macOS command",
+    "Copy Windows command": "Copy Windows command",
+    "Installation requires internet access and a published client release for this server version.": "Installation requires internet access and a published client release for this server version.",
+    "Already installed?": "Already installed?",
+    "Installation command copied.": "Installation command copied."
   },
   "zh-CN": {
     " (revoked)": "\uff08\u5df2\u64a4\u9500\uff09",
@@ -1256,6 +1265,15 @@ globalThis.HP_MESSAGES = {
     "Reduce tunnel allocations before reducing the user limit": "\u8bf7\u5148\u964d\u4f4e\u7528\u6237\u96a7\u9053\u5206\u914d\u518d\u964d\u4f4e\u603b\u989d",
     "Configure email delivery first": "\u8bf7\u5148\u914d\u7f6e\u90ae\u4ef6\u6295\u9012",
     "Default limit is below existing allocations; adjust affected users first": "\u9ed8\u8ba4\u989d\u5ea6\u4f4e\u4e8e\u73b0\u6709\u5206\u914d\uff0c\u8bf7\u5148\u8c03\u6574\u53d7\u5f71\u54cd\u7528\u6237",
-    "Account is not active": "\u8d26\u53f7\u672a\u542f\u7528"
+    "Account is not active": "\u8d26\u53f7\u672a\u542f\u7528",
+    "Run an installation command on your device, then enter the one-time code below. It expires in 10 minutes.": "\u5728\u8bbe\u5907\u4e0a\u8fd0\u884c\u5b89\u88c5\u547d\u4ee4\uff0c\u7136\u540e\u8f93\u5165\u4e0b\u65b9\u7684\u4e00\u6b21\u6027\u63a5\u5165\u7801\u3002\u63a5\u5165\u7801 10 \u5206\u949f\u540e\u8fc7\u671f\u3002",
+    "Linux / macOS": "Linux / macOS",
+    "Windows PowerShell": "Windows PowerShell",
+    "Copy command": "\u590d\u5236\u547d\u4ee4",
+    "Copy Linux and macOS command": "\u590d\u5236 Linux \u548c macOS \u547d\u4ee4",
+    "Copy Windows command": "\u590d\u5236 Windows \u547d\u4ee4",
+    "Installation requires internet access and a published client release for this server version.": "\u5b89\u88c5\u9700\u8981\u8bbe\u5907\u80fd\u591f\u8bbf\u95ee\u4e92\u8054\u7f51\uff0c\u5e76\u4e14\u6b64\u670d\u52a1\u7aef\u7248\u672c\u5df2\u53d1\u5e03\u5bf9\u5e94\u7684\u5ba2\u6237\u7aef\u5b89\u88c5\u5305\u3002",
+    "Already installed?": "\u5df2\u7ecf\u5b89\u88c5\uff1f",
+    "Installation command copied.": "\u5b89\u88c5\u547d\u4ee4\u5df2\u590d\u5236\u3002"
   }
 };
