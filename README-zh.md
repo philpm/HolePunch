@@ -11,7 +11,7 @@
 
 HolePunch 借助一台具有公网 IP 的服务器，将 NAS、开发机等 NAT 后设备上的服务开放到公网。设备连接由 [rathole](https://github.com/rathole-org/rathole) 承载，HTTPS 由 [Caddy](https://github.com/caddyserver/caddy) 提供。通过 CLI 接入设备后，即可在浏览器中管理隧道。
 
-> **开发版本：0.4.0-dev.1。** 目前可从源码安装。版本下载和预构建镜像需要相应版本实际发布后才能使用；尚未发布签名桌面安装包。
+> **开发版本：0.4.0-dev.1。** [预发布版本](https://github.com/philpm/HolePunch/releases/tag/v0.4.0-dev.1)提供原生 CLI 归档；尚未发布签名桌面安装包和预构建镜像。
 
 - [特性](#特性)
 - [快速开始](#快速开始)
@@ -58,13 +58,15 @@ python3 scripts/compose.py up
 
 ### 2. 接入设备
 
-在**客户端**页面创建设备。在 NAS 上准备与其平台匹配的原生包，将 `holepunch-client` 和 `rathole` 保持在同一个 `bin/` 目录中，把该目录加入 `PATH`，然后执行：
+在**客户端**页面创建设备，复制对应操作系统的安装命令，在 NAS 或其他设备上运行，并按提示输入一次性接入码。命令会下载适配设备的已发布客户端和打过补丁的 rathole，校验归档并以前台方式启动客户端，设备上无需安装 Rust 编译工具。请保持进程运行。
+
+如果客户端已经安装，可运行：
 
 ```sh
 holepunch-client connect --server https://panel.example.com
 ```
 
-按提示输入一次性接入码，并保持客户端运行。没有可用的发布包时，可按[开发指南](docs/zh-CN/DEVELOPMENT.md)构建 CLI 和打过补丁的 sidecar。[CLI 手册](docs/zh-CN/CLI.md)介绍了后台服务与凭据存储。
+安装器需要网络连接，以及与服务端核心版本对应的已发布归档。旧版服务端升级后才会显示安装命令。管理员也可以提供已校验的本地归档，或按[开发指南](docs/zh-CN/DEVELOPMENT.md)构建客户端。[CLI 手册](docs/zh-CN/CLI.md)介绍了支持的平台、离线安装、后台服务和凭据存储。
 
 ### 3. 创建隧道
 
@@ -124,7 +126,7 @@ cargo test --workspace --locked
 
 ## 开发计划
 
-当前重点是各目标平台的发布验收、桌面一次性接入和诊断导出。远程节点及自动路由选择属于后续工作。详见[路线图](docs/zh-CN/ROADMAP.md)和[测试要求](docs/zh-CN/TESTING.md)；在取得本项目的实际测量结果之前，不作性能比较承诺。
+当前优先验证五个目标平台的客户端安装和设备接入。详见[任务清单](docs/zh-CN/ROADMAP.md)和[测试要求](docs/zh-CN/TESTING.md)。远程节点和自动路由属于后续工作，性能比较以实测为准。
 
 ## 参与贡献
 
@@ -134,4 +136,4 @@ cargo test --workspace --locked
 
 HolePunch 采用 [Apache-2.0](LICENSE)。第三方组件保留各自的许可证，详见[第三方声明](docs/zh-CN/NOTICE.md)。感谢 rathole、Caddy 和 Tauri 社区提供的基础组件。
 
-<!-- translation-source: README.md; source-sha256: 23b3e84f447b672eb9bb640d50049db6852b317f24ed940eb958f01f4da9e0a6 -->
+<!-- translation-source: README.md; source-sha256: 90f48fa5b4c6545928b4c481539a41d869ba8b54777e0e8eecfe1d56d1bb58bf -->

@@ -2,6 +2,7 @@
 """Isolated Self-hosted + shared CLI + unlimited/optional-limit acceptance.
 Uses Caddy internal CA; never contacts production or modifies system trust.
 """
+import sqlite3
 import base64,hashlib,argparse,contextlib,http.cookiejar,json,os,secrets,socket,socketserver,ssl,subprocess,tempfile,threading,time,urllib.request,urllib.error
 from pathlib import Path
 p=argparse.ArgumentParser();p.add_argument('--caddy',required=True);p.add_argument('--rathole',required=True);a=p.parse_args()
@@ -59,7 +60,10 @@ class US(socketserver.ThreadingUDPServer):allow_reuse_address=True;daemon_thread
 def echo(port,n=32,udp=False):
  with socket.socket(socket.AF_INET,socket.SOCK_DGRAM if udp else socket.SOCK_STREAM) as s:
   s.settimeout(12);s.connect(('127.0.0.1',port));data=b'a'*n;s.sendall(data);received=b''
-  while len(received)<n:received+=s.recv(n-len(received))
+  while len(received)<n:
+   chunk=s.recv(n-len(received))
+   if not chunk:return False
+   received+=chunk
   return received==data
 def closed(port):
  try:
@@ -90,19 +94,39 @@ try:
  passed('Single workspace, no SMTP dependency, no SaaS endpoints, unlimited account quotas')
  for i in range(3):device=admin.ok('/portal/clients','POST',{'name':'selfhost-'+str(i)})
  passed('Create clients beyond Cloud default quota')
+ # Expire only this fixture, without changing the host clock or waiting ten minutes.
+ with contextlib.closing(sqlite3.connect(run/'center/holepunch.db')) as db, db:
+  changed=db.execute('UPDATE enrollments SET expires=0 WHERE client_id=?',(device['id'],))
+  assert changed.rowcount==1
+ def rejected(code):
+  status,body=Session().call('/enroll','POST',{'token':code})
+  assert status==400 and 'expired' in body.get('error',''), 'Expected an invalid enrollment response'
+ rejected(device['enroll_token'])
+ replacement=admin.ok('/portal/clients/'+device['id']+'/enrollment','POST',{})
+ passed('Expired enrollment rejected and replacement issued')
  wait(lambda:(run/'center/server.toml').exists(),'server config');launch([a.rathole,'--server',run/'center/server.toml'],'rathole',env)
  client_env=os.environ.copy();client_env.update({'HP_CLIENT_DATA':str(run/'client'),'HP_RATHOLE_BIN':str(Path(a.rathole).resolve())})
- launch([root/'target/debug/holepunch-client','connect','--server',BASE,'--token-stdin'],'client',client_env,device['enroll_token'])
+ for key in ('HP_API_URL','HP_CLIENT_TOKEN'):client_env.pop(key,None)
+ cli=root/'target/debug/holepunch-client'
+ client=launch([cli,'connect','--server',BASE,'--token-stdin'],'client',client_env,replacement['enroll_token'])
  wait(lambda:(run/'client/status.json').exists(),'CLI status');passed('Same CLI enrolls into Self-hosted')
+ rejected(replacement['enroll_token'])
+ passed('Redeemed enrollment rejected')
  def new(protocol,local,domain=None):return {'name':'selfhost-'+protocol,'client_id':device['id'],'protocol':protocol,'local_host':'127.0.0.1','local_port':local,'domain':domain,'enabled':True,'bandwidth_limit_bps':None}
  tcp=admin.ok('/portal/tunnels','POST',new('tcp',19201));udp=admin.ok('/portal/tunnels','POST',new('udp',19202));web=admin.ok('/portal/tunnels','POST',new('web',19203,'my-service.owned.example.test'))
  sync=lambda:admin.ok('/sync','POST',{})
  sync();wait(lambda:echo(tcp['public_port']),'TCP');wait(lambda:echo(udp['public_port'],8192,udp=True),'UDP')
  passed('Unlimited TCP and 8 KB UDP through gateway, Noise and actual CLI')
+ subprocess.run([cli,'disconnect'],env=client_env,check=True,timeout=10)
+ assert client.wait(timeout=10)==0 and not (run/'client/status.json').exists()
+ launch([cli,'connect'],'client-reconnected',client_env)
+ wait(lambda:(run/'client/status.json').exists(),'CLI restart')
+ wait(lambda:echo(tcp['public_port']),'TCP after reconnect')
+ passed('Saved binding restores the tunnel without another enrollment')
  start=time.monotonic();assert echo(tcp['public_port'],131072);elapsed=time.monotonic()-start;assert elapsed<1.5,elapsed
  passed('256 KB bidirectional TCP completes without the Cloud 1 Mbps default cap')
  def https():
-  result=subprocess.run(['curl','-sk','--max-time','3','--resolve','my-service.owned.example.test:18453:127.0.0.1','https://my-service.owned.example.test:18453/'],capture_output=True)
+  result=subprocess.run(['curl','-sk','--noproxy','*','--max-time','3','--resolve','my-service.owned.example.test:18453:127.0.0.1','https://my-service.owned.example.test:18453/'],capture_output=True)
   return result.returncode==0 and result.stdout==b'food-api-dev'
  wait(https,'HTTPS own domain');passed('Own domain HTTPS without platform suffix, using isolated internal CA')
  admin.ok('/domains','PUT',{'domain_suffix':'my.owned.example.test'})

@@ -2,6 +2,11 @@
 
 [English](../../CHANGELOG.md) | 简体中文 · [文档目录](README.md)
 
+## 未发布
+
+- 创建设备时提供 Linux/macOS 和 Windows 客户端安装命令，校验已发布归档并单独提示输入一次性接入码。
+- 支持从已校验的本地归档离线安装客户端，设备上无需 Rust。
+
 ## 0.4.0-dev.1 — 首个公开预发布版本
 
 - 为 Linux x64/ARM64、macOS x64/ARM64 和 Windows x64 提供服务端/CLI 可移植归档及 SHA256 校验和。
@@ -79,4 +84,4 @@
 
 Axum 控制平面、SQLite 配置、TCP/UDP/Web 隧道、Caddy On-Demand TLS、rathole Noise 传输、Tauri 桌面与 CLI，以及初始集成测试。
 
-<!-- translation-source: CHANGELOG.md; source-sha256: f3ba750afa1c0f1a61ee8c8435b2197baf04ed67fe2220dc943796faf651e790 -->
+<!-- translation-source: CHANGELOG.md; source-sha256: b2d56a60d7fc125f7c591277d25fe27be23261fe6ce2d80950363154099b058c -->
