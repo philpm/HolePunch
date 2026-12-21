@@ -55,7 +55,17 @@ urllib.request.urlretrieve("https://static.crates.io/crates/snow/snow-0.9.7.crat
 if hashlib.sha256(archive.read_bytes()).hexdigest() != "5009f31bf053078fec5741f014e5ab0dfc17fb474a105a7bc3ff3a41b1481444":
     raise ValueError("snow source SHA-256 mismatch")
 with tarfile.open(archive) as source:
-    source.extractall(root, filter="data")
+    # Debian bookworm's Python may predate tarfile extraction filters.
+    # Copy only regular crate files, without restoring links or permissions.
+    for member in source:
+        relative = Path(member.name)
+        if (not member.isfile() or not relative.parts or relative.parts[0] != "snow-0.9.7"
+                or ".." in relative.parts or "\\" in member.name or ":" in member.name):
+            raise ValueError("unexpected snow archive entry")
+        destination = root / relative
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        with source.extractfile(member) as stream, destination.open("xb") as target:
+            target.write(stream.read())
 archive.unlink()
 snow = root / "snow-0.9.7" / "Cargo.toml"
 old = '[dependencies.curve25519-dalek]\nversion = "4"'
